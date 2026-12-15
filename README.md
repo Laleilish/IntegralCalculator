@@ -64,3 +64,24 @@ matdas-integral/
 ```bash
 python manage.py test
 ```
+
+## Deploy ke Render (Gratis)
+
+Repo ini sudah menyertakan konfigurasi [render.yaml](render.yaml) untuk deployment di Render (tier gratis):
+
+### Opsi 1: Blueprint (`render.yaml`)
+1. Push repository ini ke GitHub.
+2. Buka dashboard Render, pilih **New** -> **Blueprint**, lalu hubungkan repo GitHub Anda.
+3. Render akan membaca `render.yaml`, memasang dependency, menjalankan `collectstatic` dan `migrate`, lalu menyalakan `gunicorn`.
+
+### Opsi 2: Web Service Manual
+Jika membuat Web Service secara manual di Render:
+- **Runtime:** Python 3
+- **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+- **Start Command:** `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+- **Environment Variables:**
+  - `PYTHON_VERSION` = `3.13.2`
+  - `DJANGO_SECRET_KEY` = isi string acak yang aman
+  - `DJANGO_DEBUG` = `False`
+  - `DJANGO_SECURE_SSL_REDIRECT` = `True`
+
