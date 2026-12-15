@@ -1,0 +1,159 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 24px 16px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f4f4f9;
+}
+
+.container {
+    width: 100%;
+    max-width: 640px;
+}
+
+.calculator {
+    background: #ffffff;
+    padding: 28px 24px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    text-align: center;
+}
+
+.calculator h1 {
+    margin: 0 0 20px;
+    color: #333;
+}
+
+.inputs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+select[name="integral_type"] {
+    padding: 10px 14px;
+    font-size: 16px;
+    color: #fff;
+    background-color: #007bff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 220px;
+}
+
+.integral-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 120px;
+    flex-wrap: wrap;
+}
+
+.symbol-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 120px;
+    flex-shrink: 0;
+}
+
+.integral-symbol {
+    width: 50px;
+    height: auto;
+    display: block;
+}
+
+.upper-limit,
+.lower-limit {
+    position: absolute;
+    right: 0;
+    width: 44px;
+    font-size: 11px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 4px;
+}
+
+.upper-limit {
+    top: 4px;
+}
+
+.lower-limit {
+    bottom: 4px;
+}
+
+.function-input {
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 260px;
+    text-align: left;
+}
+
+.submit-btn {
+    margin-top: 20px;
+    padding: 10px 24px;
+    font-size: 16px;
+    color: #fff;
+    background-color: #3287fd;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background-color: #0056b3;
+}
+
+.steps {
+    margin-top: 24px;
+    text-align: left;
+    color: #333;
+}
+
+.steps h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.steps ul {
+    list-style: none;
+    font-size: 16px;
+    line-height: 1.6;
+    padding: 0;
+    margin: 0;
+}
+
+.steps li {
+    margin-bottom: 14px;
+    overflow-x: auto;
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 18px;
+    color: #333;
+}
+
+.error {
+    margin-top: 16px;
+    color: #c62828;
+    font-size: 14px;
+}

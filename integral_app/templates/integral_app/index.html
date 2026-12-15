@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integral Calculator</title>
+    <link rel="stylesheet" href="{% static 'integral_app/css/style.css' %}">
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="{% static 'integral_app/js/calculator.js' %}" defer></script>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator">
+            <h1>Integral Calculator</h1>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="inputs">
+                    <select name="integral_type" aria-label="Tipe integral" required>
+                        <option value="definite" {% if integral_type == 'definite' %}selected{% endif %}>Definite Integral</option>
+                        <option value="indefinite" {% if integral_type == 'indefinite' %}selected{% endif %}>Indefinite Integral</option>
+                    </select>
+                    <div class="integral-container">
+                        <div class="symbol-wrapper">
+                            <img src="{% static 'integral_app/images/integral.png' %}" alt="Integral Symbol" class="integral-symbol">
+                            <input
+                                type="number"
+                                name="upper_limit"
+                                class="upper-limit"
+                                step="any"
+                                value="{{ upper_limit }}"
+                                aria-label="Batas atas"
+                            >
+                            <input
+                                type="number"
+                                name="lower_limit"
+                                class="lower-limit"
+                                step="any"
+                                value="{{ lower_limit }}"
+                                aria-label="Batas bawah"
+                            >
+                        </div>
+                        <input
+                            type="text"
+                            name="function"
+                            placeholder="Masukkan fungsi (e.g., x**2)"
+                            class="function-input"
+                            value="{{ function_input }}"
+                            aria-label="Fungsi integral"
+                            required
+                        >
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Calculate</button>
+            </form>
+
+            {% if steps %}
+                <div class="steps">
+                    <h2>Steps:</h2>
+                    <ul>
+                        {% for step in steps %}
+                            <li>{{ step }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if result is not None %}
+                <div class="result">
+                    <strong>Result:</strong> <span id="result-output">\( {{ result }} \)</span>
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
