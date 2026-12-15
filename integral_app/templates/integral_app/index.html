@@ -1,82 +1,332 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Integral Calculator</title>
+    <title>Kalkulator Integral | Lembar Kerja Kalkulus</title>
+    <link rel="icon" href="{% static 'integral_app/images/integral.png' %}" type="image/png">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('integral-theme');
+                if (saved !== 'light' && saved !== 'dark') {
+                    saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                        ? 'dark'
+                        : 'light';
+                }
+                document.documentElement.dataset.theme = saved;
+            } catch (e) {
+                document.documentElement.dataset.theme = 'light';
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap"
+        rel="stylesheet"
+    >
     <link rel="stylesheet" href="{% static 'integral_app/css/style.css' %}">
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="{% static 'integral_app/js/calculator.js' %}" defer></script>
 </head>
 <body>
-    <div class="container">
-        <div class="calculator">
-            <h1>Integral Calculator</h1>
-            <form method="POST">
-                {% csrf_token %}
-                <div class="inputs">
-                    <select name="integral_type" aria-label="Tipe integral" required>
-                        <option value="definite" {% if integral_type == 'definite' %}selected{% endif %}>Definite Integral</option>
-                        <option value="indefinite" {% if integral_type == 'indefinite' %}selected{% endif %}>Indefinite Integral</option>
-                    </select>
-                    <div class="integral-container">
-                        <div class="symbol-wrapper">
-                            <img src="{% static 'integral_app/images/integral.png' %}" alt="Integral Symbol" class="integral-symbol">
-                            <input
-                                type="number"
-                                name="upper_limit"
-                                class="upper-limit"
-                                step="any"
-                                value="{{ upper_limit }}"
-                                aria-label="Batas atas"
-                            >
-                            <input
-                                type="number"
-                                name="lower_limit"
-                                class="lower-limit"
-                                step="any"
-                                value="{{ lower_limit }}"
-                                aria-label="Batas bawah"
-                            >
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="header-copy">
+                <h1 class="site-title">Kalkulator Integral</h1>
+                <p class="site-subtitle">Hitung integral tentu dan tak tentu lengkap dengan langkah penyelesaian.</p>
+            </div>
+            <button
+                type="button"
+                id="theme-toggle"
+                class="theme-toggle"
+                aria-label="Aktifkan mode gelap"
+                title="Aktifkan mode gelap"
+                aria-pressed="false"
+            >
+                <svg
+                    class="theme-icon icon-moon"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg
+                    class="theme-icon icon-sun"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2"></path>
+                    <path d="M12 20v2"></path>
+                    <path d="m4.93 4.93 1.41 1.41"></path>
+                    <path d="m17.66 17.66 1.41 1.41"></path>
+                    <path d="M2 12h2"></path>
+                    <path d="M20 12h2"></path>
+                    <path d="m6.34 17.66-1.41 1.41"></path>
+                    <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+            </button>
+        </header>
+
+        <main class="workspace">
+            <section class="sheet sheet-input" aria-labelledby="input-heading">
+                <div class="sheet-header">
+                    <h2 id="input-heading" class="section-heading">Susun Soal</h2>
+                </div>
+
+                <form method="POST" id="integral-form" novalidate>
+                    {% csrf_token %}
+
+                    <fieldset class="mode-fieldset">
+                        <legend class="field-label">Jenis Integral</legend>
+                        <div class="mode-switch">
+                            <div class="mode-option">
+                                <input
+                                    type="radio"
+                                    id="type-definite"
+                                    name="integral_type"
+                                    value="definite"
+                                    {% if integral_type != 'indefinite' %}checked{% endif %}
+                                >
+                                <label for="type-definite" class="mode-label">Integral Tentu</label>
+                            </div>
+                            <div class="mode-option">
+                                <input
+                                    type="radio"
+                                    id="type-indefinite"
+                                    name="integral_type"
+                                    value="indefinite"
+                                    {% if integral_type == 'indefinite' %}checked{% endif %}
+                                >
+                                <label for="type-indefinite" class="mode-label">Integral Tak Tentu</label>
+                            </div>
                         </div>
-                        <input
-                            type="text"
-                            name="function"
-                            placeholder="Masukkan fungsi (e.g., x**2)"
-                            class="function-input"
-                            value="{{ function_input }}"
-                            aria-label="Fungsi integral"
-                            required
-                        >
+                    </fieldset>
+
+                    <div class="notation-stage">
+                        <div class="symbol-column">
+                            <img
+                                src="{% static 'integral_app/images/integral.png' %}"
+                                alt="Simbol integral"
+                                class="integral-symbol"
+                                width="44"
+                                height="96"
+                                fetchpriority="high"
+                            >
+                            <div class="limits-group" id="limits-group">
+                                <div class="limit-field">
+                                    <label for="upper-limit-input" class="limit-label">Batas atas (b)</label>
+                                    <input
+                                        id="upper-limit-input"
+                                        type="number"
+                                        name="upper_limit"
+                                        class="limit-input upper-limit"
+                                        step="any"
+                                        placeholder="Contoh: 2"
+                                        value="{{ upper_limit }}"
+                                    >
+                                </div>
+                                <div class="limit-field">
+                                    <label for="lower-limit-input" class="limit-label">Batas bawah (a)</label>
+                                    <input
+                                        id="lower-limit-input"
+                                        type="number"
+                                        name="lower_limit"
+                                        class="limit-input lower-limit"
+                                        step="any"
+                                        placeholder="Contoh: 0"
+                                        value="{{ lower_limit }}"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="function-group">
+                            <label for="function-input" class="field-label">Fungsi f(x)</label>
+                            <div class="function-row">
+                                <input
+                                    id="function-input"
+                                    type="text"
+                                    name="function"
+                                    placeholder="Contoh: x^2 + 2x"
+                                    class="function-input"
+                                    value="{{ function_input }}"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    required
+                                >
+                                <span class="dx-suffix" aria-hidden="true">dx</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <button type="submit" class="submit-btn">Calculate</button>
-            </form>
 
-            {% if steps %}
-                <div class="steps">
-                    <h2>Steps:</h2>
-                    <ul>
-                        {% for step in steps %}
-                            <li>{{ step }}</li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            {% endif %}
+                    <div class="preview-bar" aria-live="polite">
+                        <span class="preview-caption">Pratinjau notasi</span>
+                        <div id="live-preview" class="preview-math">
+                            Ketik fungsi untuk melihat pratinjau notasi
+                        </div>
+                    </div>
 
-            {% if result is not None %}
-                <div class="result">
-                    <strong>Result:</strong> <span id="result-output">\( {{ result }} \)</span>
-                </div>
-            {% endif %}
+                    <div class="helper-block">
+                        <span class="field-label">Sisipkan cepat</span>
+                        <div class="chip-row">
+                            <button type="button" class="insert-chip" data-insert="x^2">x^2</button>
+                            <button type="button" class="insert-chip" data-insert="x^3">x^3</button>
+                            <button type="button" class="insert-chip" data-insert="sin(x)">sin(x)</button>
+                            <button type="button" class="insert-chip" data-insert="cos(x)">cos(x)</button>
+                            <button type="button" class="insert-chip" data-insert="e^x">e^x</button>
+                            <button type="button" class="insert-chip" data-insert="ln(x)">ln(x)</button>
+                            <button type="button" class="insert-chip" data-insert="sqrt(x)">sqrt(x)</button>
+                            <button type="button" class="insert-chip" data-insert="1/x">1/x</button>
+                            <button type="button" class="insert-chip" data-insert="pi">pi</button>
+                        </div>
+                    </div>
 
-            {% if error %}
-                <div class="error">
-                    {{ error }}
+                    <div class="helper-block">
+                        <span class="field-label">Contoh soal</span>
+                        <div class="preset-row">
+                            <button
+                                type="button"
+                                class="preset-btn"
+                                data-type="definite"
+                                data-fn="x^2"
+                                data-lower="0"
+                                data-upper="2"
+                            >
+                                Integral tentu: x^2 (0 sampai 2)
+                            </button>
+                            <button
+                                type="button"
+                                class="preset-btn"
+                                data-type="definite"
+                                data-fn="x"
+                                data-lower="-1"
+                                data-upper="1"
+                            >
+                                Integral tentu: x (-1 sampai 1)
+                            </button>
+                            <button
+                                type="button"
+                                class="preset-btn"
+                                data-type="indefinite"
+                                data-fn="2x + sin(x)"
+                            >
+                                Integral tak tentu: 2x + sin(x)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submit-btn" class="btn-primary">Hitung Integral</button>
+                        <button type="button" id="reset-btn" class="btn-secondary">Reset</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="sheet sheet-output" id="output-sheet" aria-labelledby="output-heading">
+                <div class="sheet-header">
+                    <h2 id="output-heading" class="section-heading">Lembar Penyelesaian</h2>
                 </div>
-            {% endif %}
-        </div>
+
+                <div id="loading-state" class="state-banner state-loading" role="status" aria-live="polite" hidden>
+                    Sedang menghitung integral dan menyusun langkah penyelesaian...
+                </div>
+
+                <div id="client-error" class="state-banner state-error" role="alert" hidden>
+                    <p class="state-title">Periksa kembali input Anda</p>
+                    <p class="state-desc" id="client-error-msg"></p>
+                </div>
+
+                {% if error %}
+                    <div class="state-banner state-error error" role="alert">
+                        <p class="state-title">Perhitungan belum dapat diproses</p>
+                        <p class="state-desc">{{ error }}</p>
+                    </div>
+                {% endif %}
+
+                {% if result is not None %}
+                    <div class="result">
+                        <div class="result-header">
+                            <span class="result-label">Hasil Akhir</span>
+                            <button
+                                type="button"
+                                id="copy-latex-btn"
+                                class="btn-ghost"
+                                data-latex="{{ result_latex }}"
+                            >
+                                Salin LaTeX
+                            </button>
+                        </div>
+                        <div id="result-output" class="result-math">\( {{ result }} \)</div>
+                    </div>
+
+                    {% if steps %}
+                        <div class="steps">
+                            <h3 class="steps-heading">Langkah Penyelesaian</h3>
+                            <ol class="steps-list">
+                                {% for step in steps %}
+                                    <li class="step-item">
+                                        <span class="step-num">{{ forloop.counter|stringformat:"02d" }}</span>
+                                        <div class="step-body">{{ step }}</div>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        </div>
+                    {% endif %}
+                {% elif not error %}
+                    <div class="empty-state">
+                        <p class="empty-title">Belum ada perhitungan</p>
+                        <p class="empty-desc">
+                            Tulis fungsi pada kolom f(x) atau klik salah satu contoh soal, lalu tekan Hitung Integral.
+                        </p>
+                        <div class="syntax-guide">
+                            <h3 class="syntax-heading">Panduan Penulisan Fungsi</h3>
+                            <dl class="syntax-list">
+                                <div class="syntax-item">
+                                    <dt><code>x^2</code> atau <code>x**2</code></dt>
+                                    <dd>Pangkat kuadrat</dd>
+                                </div>
+                                <div class="syntax-item">
+                                    <dt><code>2x + 3</code></dt>
+                                    <dd>Perkalian implisit dan konstanta</dd>
+                                </div>
+                                <div class="syntax-item">
+                                    <dt><code>sin(x), cos(x), tan(x)</code></dt>
+                                    <dd>Fungsi trigonometri</dd>
+                                </div>
+                                <div class="syntax-item">
+                                    <dt><code>e^x, ln(x), sqrt(x)</code></dt>
+                                    <dd>Eksponensial, logaritma, akar</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>Kalkulator Integral. Dibangun dengan Django dan SymPy.</p>
+        </footer>
     </div>
 </body>
 </html>

@@ -38,7 +38,10 @@ from sympy.parsing.sympy_parser import (
 
 MAX_FUNCTION_LENGTH = 200
 POWER_RULE_TEXT = (
-    r"Aturan: \( \int x^n \, dx = \frac{x^{n+1}}{n+1} + C \), untuk \( n \neq -1 \)"
+    r"Aturan pangkat: \( \int x^n \, dx = \frac{x^{n+1}}{n+1} + C \), untuk \( n \neq -1 \)"
+)
+GENERAL_RULE_TEXT = (
+    r"Aturan integrasi: cari antiturunan \( F(x) \) sehingga \( F'(x) = f(x) \)"
 )
 PARSE_TRANSFORMATIONS = standard_transformations + (
     implicit_multiplication_application,
@@ -122,6 +125,7 @@ def _eval_real_float(expr, x, point):
 def calculate_integral(request):
     """Render and process definite and indefinite integral calculations."""
     result = None
+    result_latex = ""
     error = None
     steps = []
 
@@ -154,7 +158,12 @@ def calculate_integral(request):
                         lower_limit = _parse_finite_limit(lower_limit_raw)
                         upper_limit = _parse_finite_limit(upper_limit_raw)
 
-                        steps.append(POWER_RULE_TEXT)
+                        rule_text = (
+                            POWER_RULE_TEXT
+                            if expr.is_polynomial(x)
+                            else GENERAL_RULE_TEXT
+                        )
+                        steps.append(rule_text)
                         steps.append(
                             rf"Langkah 2: Batas integral adalah: "
                             rf"\( \text{{Batas bawah}} = {lower_limit}, \text{{Batas atas}} = {upper_limit} \)"
@@ -177,6 +186,9 @@ def calculate_integral(request):
                         )
 
                         result = round(upper_eval - lower_eval, 2)
+                        result_latex = (
+                            rf"\int_{{{lower_limit}}}^{{{upper_limit}}} {latex(expr)} \, dx = {result}"
+                        )
                         steps.append(
                             rf"Langkah 6: Hasil integral definit dihitung dengan: "
                             rf"\( \int_{{{lower_limit}}}^{{{upper_limit}}} {latex(expr)} \, dx = {upper_eval} - {lower_eval} = {result} \)"
@@ -190,8 +202,16 @@ def calculate_integral(request):
                         error = f"Terjadi kesalahan saat menghitung integral definit: {exc}"
 
                 elif integral_type == "indefinite":
-                    steps.append(POWER_RULE_TEXT)
+                    rule_text = (
+                        POWER_RULE_TEXT
+                        if expr.is_polynomial(x)
+                        else GENERAL_RULE_TEXT
+                    )
+                    steps.append(rule_text)
                     result = f"{latex(indefinite_integral)} + C"
+                    result_latex = (
+                        rf"\int {latex(expr)} \, dx = {latex(indefinite_integral)} + C"
+                    )
                     steps.append(
                         rf"Langkah 1: Integral tak tentu dari fungsi ini adalah: "
                         rf"\( \int {latex(expr)} \, dx = {latex(indefinite_integral)} + C \)"
@@ -206,6 +226,7 @@ def calculate_integral(request):
 
     context = {
         "result": result,
+        "result_latex": result_latex,
         "error": error,
         "steps": steps,
         "integral_type": integral_type,

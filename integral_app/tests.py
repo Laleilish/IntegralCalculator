@@ -8,11 +8,15 @@ class IntegralCalculatorViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'integral_app/index.html')
         self.assertContains(response, 'static/integral_app/images/integral.png')
+        self.assertContains(response, 'id="theme-toggle"')
+        self.assertContains(response, 'id="live-preview"')
+        self.assertContains(response, 'Belum ada perhitungan')
         self.assertNotContains(response, 'polyfill.io')
         self.assertNotContains(response, 'imgur.com')
+        self.assertNotIn('\u2014', response.content.decode('utf-8'))
 
     def test_indefinite_integral_variations(self):
-        for expr in ('x**2', 'x^2', '2x + 1'):
+        for expr in ('x**2', 'x^2', '2x + 1', 'sin(x)'):
             with self.subTest(expr=expr):
                 response = self.client.post(
                     reverse('integral_app:home'),
@@ -21,7 +25,10 @@ class IntegralCalculatorViewTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIsNone(response.context['error'])
                 self.assertIsNotNone(response.context['result'])
+                self.assertTrue(response.context['result_latex'])
                 self.assertContains(response, 'class="result"')
+                self.assertContains(response, 'id="copy-latex-btn"')
+                self.assertNotIn('\u2014', response.content.decode('utf-8'))
 
     def test_definite_integral_positive_result(self):
         response = self.client.post(
@@ -36,7 +43,9 @@ class IntegralCalculatorViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.context['error'])
         self.assertEqual(response.context['result'], 2.67)
+        self.assertIn('2.67', response.context['result_latex'])
         self.assertContains(response, '2.67')
+        self.assertContains(response, 'Aturan pangkat:')
 
     def test_definite_integral_zero_result_renders(self):
         response = self.client.post(
@@ -68,4 +77,5 @@ class IntegralCalculatorViewTests(TestCase):
                 response = self.client.post(reverse('integral_app:home'), payload)
                 self.assertEqual(response.status_code, 200)
                 self.assertIsNotNone(response.context['error'])
-                self.assertContains(response, 'class="error"')
+                self.assertContains(response, 'state-error error')
+                self.assertNotIn('\u2014', response.content.decode('utf-8'))
